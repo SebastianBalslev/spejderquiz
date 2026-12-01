@@ -365,7 +365,8 @@ body.lejrskaerm #app{padding-bottom:var(--lejrluft, calc(200px + env(safe-area-i
 .morseinput{font-size:26px;font-weight:800;letter-spacing:3px;text-align:center;background:#1d2a3a;color:#ffe680;border-radius:12px;padding:10px;min-height:52px;margin:8px 0;word-break:break-all}
 .morsetab{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:13px}
 #rutsjer.rutsjer{animation:rutsj 2.4s ease-in forwards}@keyframes rutsj{0%{transform:translate(0,0)}30%{transform:translate(70px,18px)}60%{transform:translate(120px,90px)}100%{transform:translate(220px,140px)}}
-.lejrknapper{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 0;min-height:30px}.lejrknapper>button{position:static;transform:none;padding:4px 10px 4px 7px}.lejrknapper .byggetilst{margin-left:auto}.lejrknapper .spilknap{margin:0 auto}
+.lejrknapper{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 0;min-height:30px;position:relative;z-index:1;isolation:isolate}.lejrknapper>button{position:relative !important;z-index:auto !important;top:auto !important;left:auto !important;right:auto !important;transform:none !important;padding:4px 10px 4px 7px}
+/* Rækken ligger altid under panelerne (Byg, Patrulje og Lager har z-index 53-54) */.lejrknapper .byggetilst{margin-left:auto}.lejrknapper .spilknap{margin:0 auto}
 .lejrknapper+.lejrmap{margin-top:10px}.lejrrul{padding-top:6px !important}
 .lejrrul{overflow-x:auto;overflow-y:hidden;margin:2px -16px 0;padding:14px 16px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.lejrrul .lejrmap{margin-top:0}
 .kolkort{background:#eef4e2;border:2px solid #b9cf98;border-radius:14px;padding:10px 12px;margin:0 0 10px}.kolkort b{display:block}.kolkort small{display:block;color:var(--muted);margin:3px 0 0;line-height:1.35}.kolkort .btn{margin-top:8px;min-height:48px}.kolkort.laast{background:var(--paper2);border-color:var(--line)}
