@@ -7336,8 +7336,8 @@ const BYG = [
   { id:"materialeskur", navn:"Materialeskur",   svg:"materialeskur", pris:40, lejrniv:5, en:true,        besk:"Et skur til reb, plantefibre og andre materialer. Hvert niveau giver mere plads til reb – hvor meget afhænger af lejrens trin." },
   { id:"aktivitetsplads", navn:"Aktivitetsplads", svg:"aktivitetsplads", pris:150, krav:["ledelse",2], en:true, besk:"Et sted, hvor en fra patruljen leder aktiviteter for andre spejdere. Det tager 2 timer og giver point til byggerier – højere niveau giver flere point." },
   { id:"afgrening",   navn:"Afgreningsstation", svg:"afgrening", pris:120, lejrniv:10, krav:["vaerktoej",3], en:true,           besk:"En savbuk, hvor granstammerne afgrenes til rafter. Giver 1 rafte mere pr. stamme – og 1 mere på niveau 5, 10, 20, 40, 60, 80 og 99." },
-  { id:"savvaerk",    navn:"Savværk",           svg:"savvaerk", pris:350, lejrniv:35, krav:["vaerktoej",3], maksNiv:PROD_EKSTRA, besk:"Et lille savværk, der af sig selv laver 1 rafte i timen – også når appen er lukket. For hvert 25. niveau laver det 1 rafte mere i timen. Du kan bygge et ekstra savværk på lejrniveau 45, 55, 70, 80 og 100." },
-  { id:"reberbane",   navn:"Reberbane",         svg:"reberbane", pris:350, lejrniv:35, krav:["knob",3], maksNiv:PROD_EKSTRA, besk:"En lang bane, hvor tovværket slås og takles. Laver af sig selv 1 taklet reb i timen – og 1 mere for hvert 25. niveau. Du kan bygge en ekstra reberbane på lejrniveau 45, 55, 70, 80 og 100." },
+  { id:"savvaerk",    navn:"Savværk",           svg:"savvaerk", pris:350, lejrniv:35, krav:["vaerktoej",3], maksNiv:PROD_EKSTRA, besk:"Et lille savværk, der af sig selv laver 1 rafte i timen – også når appen er lukket. På niveau 10 laver det 2 rafter i timen – og 1 mere på niveau 50 og 75. Du kan bygge et ekstra savværk på lejrniveau 45, 55, 70, 80 og 100." },
+  { id:"reberbane",   navn:"Reberbane",         svg:"reberbane", pris:350, lejrniv:35, krav:["knob",3], maksNiv:PROD_EKSTRA, besk:"En lang bane, hvor tovværket slås og takles. Laver af sig selv 1 taklet reb i timen – 2 i timen fra niveau 10 – og 1 mere på niveau 50 og 75. Du kan bygge en ekstra reberbane på lejrniveau 45, 55, 70, 80 og 100." },
   { id:"takling",     navn:"Taklingsstation",   svg:"takling", pris:120, lejrniv:15, krav:["knob",3], en:true,           besk:"Et arbejdsbord med takkegarn og sejlnål, hvor tovværket takles. Giver 1 reb mere pr. taklet tovværk – og 1 mere på niveau 5, 10, 20, 40, 60, 80 og 99." },
   { id:"rebmaskine",  navn:"Rebslåningsmaskine", svg:"rebmaskine", pris:80, lejrniv:7, krav:["knob",1], en:true, besk:"Et sving med kroge, der snor fibrene til reb. Tovværket snos hurtigere og med færre fibre – og højere niveau giver mere reb." },
   { id:"jordkoeleskab", navn:"Jordkøleskab",  svg:"jordkoeleskab", pris:40, lejrniv:5, en:true,        besk:"Et hul i jorden med låg, hvor maden holder sig kold. Hvert niveau giver mere plads til portioner mad – hvor meget afhænger af lejrens trin." },
@@ -8086,10 +8086,11 @@ function lejrToast(t){
   clearTimeout(lejrToast.t); lejrToast.t=setTimeout(()=>{ el.hidden=true; }, 3400);
 }
 /* Bygninger, der selv laver materialer (fra lejrniveau 35): savværket laver rafter, reberbanen taklede reb.
-   1 pr. time og 1 mere pr. time for hvert 25. niveau. Det lægges på lageret af sig selv – også mens appen er lukket.
+   1 pr. time, 2 fra niveau 10 og 1 mere på niveau 50 og 75 (PROD_NIV). Det lægges på lageret af sig selv – også mens appen er lukket.
    Er lageret fuldt, holder bygningen pause (det, den ville have lavet imens, går tabt). Starttiden gemmes i c.prod. */
 const PRODUKTION = { savvaerk:{ m:"rafter" }, reberbane:{ m:"reb" } }, PROD_INT = 3600e3;
-function prodRate(niv){ return 1 + Math.floor((niv||1)/25); }
+const PROD_NIV = [10, 50, 75];   // +1 i timen på hvert af disse niveauer: 2 fra niveau 10, 3 fra 50 og 4 fra 75
+function prodRate(niv){ return 1 + PROD_NIV.filter(x=>(niv||1)>=x).length; }
 // De produktionsbygninger, der er færdigbyggede (en bygning, der opgraderes, producerer videre)
 function prodFelter(c){ const f=lejrFelter(c); return Object.keys(f).map(Number).filter(i=>PRODUKTION[f[i]] && !(underByg(c,i) && !c.lejrOpg[i])); }
 function produktion(c){
