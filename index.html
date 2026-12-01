@@ -365,6 +365,8 @@ body.lejrskaerm #app{padding-bottom:var(--lejrluft, calc(200px + env(safe-area-i
 .morseinput{font-size:26px;font-weight:800;letter-spacing:3px;text-align:center;background:#1d2a3a;color:#ffe680;border-radius:12px;padding:10px;min-height:52px;margin:8px 0;word-break:break-all}
 .morsetab{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:13px}
 #rutsjer.rutsjer{animation:rutsj 2.4s ease-in forwards}@keyframes rutsj{0%{transform:translate(0,0)}30%{transform:translate(70px,18px)}60%{transform:translate(120px,90px)}100%{transform:translate(220px,140px)}}
+.lejrknapper{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 0;min-height:30px}.lejrknapper>button{position:static;transform:none;padding:4px 10px 4px 7px}.lejrknapper .byggetilst{margin-left:auto}.lejrknapper .spilknap{margin:0 auto}
+.lejrknapper+.lejrmap{margin-top:10px}.lejrrul{padding-top:6px !important}
 .lejrrul{overflow-x:auto;overflow-y:hidden;margin:2px -16px 0;padding:14px 16px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.lejrrul .lejrmap{margin-top:0}
 .kolkort{background:#eef4e2;border:2px solid #b9cf98;border-radius:14px;padding:10px 12px;margin:0 0 10px}.kolkort b{display:block}.kolkort small{display:block;color:var(--muted);margin:3px 0 0;line-height:1.35}.kolkort .btn{margin-top:8px;min-height:48px}.kolkort.laast{background:var(--paper2);border-color:var(--line)}
 .lejrmap.k3{max-width:330px;margin:0 auto}.lejrmap.k4{max-width:400px;margin:0 auto}
@@ -7796,12 +7798,14 @@ function scrLejr(){
     h += `<div class="card flytbar"><b>✋ Flyt rundt på lejrpladsen</b><small>${lejrFlyt.valgt!=null ? `Tryk på et felt med hvid ramme for at flytte ${BYGID[felter[lejrFlyt.valgt]].navn.toLowerCase()} – eller på en anden bygning af samme størrelse for at bytte plads. Tryk på den igen for at lægge den.` : lejrFlyt.vand!=null ? "Tryk på et græsfelt med hvid ramme for at flytte vandet dertil. Tryk på vandet igen for at lægge det." : "Tryk på en bygning – eller et vandfelt – for at tage den op."}</small>
       ${brud.length ? `<small class="flytbrud">🚫 Ret først: ${brud.join(" · ")}</small>` : `<small class="flytok">${lejrFlyt.log ? `${lejrFlyt.log} ${lejrFlyt.log===1?"flytning":"flytninger"} – tryk »Gem«, når du er færdig.` : "Intet er flyttet endnu."}</small>`}</div>`; }
   const str=lejrStr(c), udv=lejrUdvid; lejrUdvid=null;
+  // Flyt rundt, minispil og niveauer ligger fast i en række under materialerne – også når en bred plads rulles sidelæns
+  h += `<div class="lejrknapper">
+    ${lejrFlyt||!Object.keys(felter).length ? "" : `<button class="flytknap" data-a="flytstart" aria-label="Flyt rundt på bygningerne">✋<span>Flyt rundt</span></button>`}
+    ${lejrFlyt ? "" : `<button class="spilknap" data-a="til" data-to="minispil" aria-label="Lejrens minispil">🎮<span>Minispil</span></button>`}
+    <button class="byggetilst ${lejrByggetilstand?"on":""}" data-a="byggetilstand" aria-pressed="${lejrByggetilstand}" aria-label="${lejrByggetilstand?"Skjul niveauer og rammer":"Vis niveauer og rammer (byggetilstand)"}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 14 V2 L14 14Z M5 11 V8.4 L7.6 11Z" fill="#f2c94c" stroke="#a8790c" stroke-width="1" fill-rule="evenodd"/><path d="M2 5 h2 M2 8 h1.5 M2 11 h2" stroke="#a8790c" stroke-width=".9"/></svg><span>${lejrByggetilstand?"Skjul niveauer":"Niveauer"}</span></button></div>`;
   if(str.k>6) h += `<div class="lejrrul" id="lejrrul">`;
   h += `<div class="lejrmap k${str.k} ${str.k>6?"bred":""} ${lejrByggetilstand?"byggetilstand":""} tid-${lejrDoegn()}${indst(c).skraa?" skraa":""}" id="lejrmap" style="position:relative;grid-template-columns:repeat(${str.k},1fr)${str.k>6?`;width:calc((100% - 48px) * ${str.k} / 6 + 48px)`:""}">
-    ${stierHTML(c, str)}${soeHTML(c, str)}
-    ${lejrFlyt ? "" : `<button class="spilknap" data-a="til" data-to="minispil" aria-label="Lejrens minispil">🎮<span>Minispil</span></button>`}
-    ${lejrFlyt||!Object.keys(felter).length ? "" : `<button class="flytknap" data-a="flytstart" aria-label="Flyt rundt på bygningerne">✋<span>Flyt rundt</span></button>`}
-    <button class="byggetilst ${lejrByggetilstand?"on":""}" data-a="byggetilstand" aria-pressed="${lejrByggetilstand}" aria-label="${lejrByggetilstand?"Skjul niveauer og rammer":"Vis niveauer og rammer (byggetilstand)"}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 14 V2 L14 14Z M5 11 V8.4 L7.6 11Z" fill="#f2c94c" stroke="#a8790c" stroke-width="1" fill-rule="evenodd"/><path d="M2 5 h2 M2 8 h1.5 M2 11 h2" stroke="#a8790c" stroke-width=".9"/></svg><span>${lejrByggetilstand?"Skjul niveauer":"Niveauer"}</span></button>`;
+    ${stierHTML(c, str)}${soeHTML(c, str)}`;
   // Liv på pladsen – men kun få animerede ting ad gangen: røg fra højst 2 skorstene/bål, flammeskær på højst 2 bål og vajende flag på højst 3 felter
   const liv=lejrLiv(c), dk=lejrDaekket(c), flytFra = lejrValg && lejrValg.type==="flyt" ? lejrValg.idx : null;
   for(const i of lejrAlleFelter(c)){
